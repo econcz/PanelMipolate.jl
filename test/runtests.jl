@@ -48,8 +48,7 @@ const STATS = ["N", "mean", "sd", "min", "max", "N_hat", "mean_hat",
                  String(w[2][6:end-1]) : nothing
         z = mipolate(d.y, d.x; by = d.g, method = method,
                      epolate = "epolate" in w, power = power, ties = ties)
-        keep = method == "nearest" ? d.g .!= 41 : trues(nrow(d))
-        @test close(z[keep], o[keep, "z$k"])  # Stata fills an empty group
+        @test close(z, o[!, "z$k"])
     end
     @test close(mipolate(d.w, d.x; by = d.g, method = "groupwise"), o.z18)
 end

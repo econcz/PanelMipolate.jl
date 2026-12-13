@@ -1,5 +1,6 @@
 """
-    PanelMipolateError(message = "An error occurred in PanelMipolate"; code = nothing)
+    PanelMipolateError(message = "An error occurred in PanelMipolate";
+                       code = nothing)
 
 Exception type of PanelMipolate errors (pypanelmipolate:
 `PanelMipolateError`). `code` is the code of the corresponding Stata error,
@@ -7,9 +8,13 @@ e.g. 198 for an invalid option or 498 for different values within a panel
 with the groupwise method.
 
 # Examples
-```julia
-throw(PanelMipolateError("ties may only be used with the nearest method";
-                         code = 198))
+```jldoctest
+julia> using PanelMipolate
+
+julia> e = PanelMipolateError("invalid option"; code = 198);
+
+julia> as_dict(e)["code"]
+198
 ```
 """
 struct PanelMipolateError <: Exception

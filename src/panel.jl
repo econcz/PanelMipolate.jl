@@ -1,5 +1,5 @@
 ################################################################################
-# panelmipolate(): the Julia version of Stata's xtmipolateu (2.0.0) and of
+# panelmipolate(): the Julia version of Stata's xtmipolateu (2.0.2) and of
 # panelmipolate() of pypanelmipolate and rpanelmipolate: the missing values of
 # every variable are interpolated (and optionally extrapolated) along the time
 # dimension within every panel with the methods of Stata's mipolate, observed
@@ -84,26 +84,30 @@ linearly from the first and the last two completed values.
 
 `generate` and `flag` are prefixes: the completed series are stored in new
 variables (the original variables are kept), and new 0/1 variables mark the
-filled values (`missing` in the rows that are not used). `rows` (a `Bool` vector or a function of the data returning
-one) selects the rows to use; the other rows are neither used nor changed.
+filled values (`missing` in the rows that are not used). `rows` (a `Bool`
+vector or a function of the data returning one) selects the rows to use;
+the other rows are neither used nor changed.
 `on_error` is `"stop"` (throw a [`PanelMipolateError`](@ref)), `"warn"` or
 `"skip"` when a variable cannot be completed; `summary.rc` records the
 error code.
 
-The panels are ordered by the sorted values of the panel variables (as
-Stata's `egen group()`); rows with a missing panel value form panels of their
-own. Returns a [`PanelMipolateResult`](@ref).
+Panels are sorted by the panel variables. A `missing` ID sorts last; an
+empty string sorts first. `DateTime` has no time zone. Convert instants to
+UTC before dropping their zones if distances should measure elapsed time.
+Returns a [`PanelMipolateResult`](@ref).
 
 # Examples
-```julia
-using PanelMipolate, DataFrames, Dates, DelimitedFiles
-M, h = readdlm("xtline1.csv", ','; header = true)
-d = DataFrame(person = String.(M[:, 1]), day = Date.(M[:, 2]),
-              calories = [v == "" ? missing : Float64(v) for v in M[:, 3]])
-r = panelmipolate(d, "calories", ["person", "day"])
-r.filled
-r = panelmipolate(d, "calories", ["person", "day"]; method = "spline",
-                  epolate = true, generate = "c_", flag = "f_")
+```jldoctest
+julia> using PanelMipolate, DataFrames, Dates
+
+julia> d = DataFrame(id = [1, 1, 1], y = [10, missing, 30],
+                     t = DateTime(2020) .+ Hour.(0:2));
+
+julia> r = panelmipolate(d, "y", ["id", "t"]; method = "nearest",
+                         generate = "c_", flag = "f_");
+
+julia> (r.data.c_y[2], r.data.f_y[2], r.summary.filled[1])
+(20.0, 1, 1)
 ```
 """
 function panelmipolate(data::AbstractDataFrame, vars, dimensions;
@@ -166,8 +170,8 @@ function panelmipolate(data::AbstractDataFrame, vars, dimensions;
                       " epolate" : "")
     out   = copy(data)
     summ  = DataFrame(variable = vars, N = 0, missing = 0, filled = 0,
-                      remaining = 0, share = Union{Missing, Float64}[missing
-                                                                     for _ in vars],
+                      remaining = 0,
+                      share = Union{Missing, Float64}[missing for _ in vars],
                       rc = 0)
     nmis, nfil = copy(index), copy(index)
     stats = DataFrame()
@@ -193,9 +197,8 @@ function panelmipolate(data::AbstractDataFrame, vars, dimensions;
         cv = ifelse.(f0, z, y)
         out[!, generate === nothing ? v : string(generate, v)] = _miss.(cv)
         flag === nothing ||                   # missing outside the rows
-            (out[!, string(flag, v)] = Union{Missing, Int8}[u ? Int8(f) : missing
-                                                            for (u, f) in
-                                                            zip(use, f0)])
+            (out[!, string(flag, v)] = Union{Missing, Int8}[
+                u ? Int8(f) : missing for (u, f) in zip(use, f0)])
         n0, n1 = count(m0), count(f0)
         summ[k, 2:end] = (count(use), n0, n1, n0 - n1,
                           n0 > 0 ? n1 / n0 : missing, rc)

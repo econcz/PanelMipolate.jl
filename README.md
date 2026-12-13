@@ -1,8 +1,8 @@
 # PanelMipolate.jl — Interpolate and Extrapolate Missing Values in Time Series and Panels
 
-**PanelMipolate.jl** fills the missing values of selected variables along the time dimension within every panel of a data set, with the methods of Nicholas J. Cox's Stata command `mipolate` 1.2.0: **linear**, **cubic**, natural cubic **spline**, shape-preserving piecewise cubic Hermite (**pchip**), inverse distance weighting (**idw**), **forward**, **backward**, **nearest** and **groupwise**, with optional linear **extrapolation** of linear, cubic and spline results. The methods are implemented in Julia and give the results of Stata to machine precision. Observed values are never changed. The completed series replace the variables or are stored in new variables with a prefix; optional 0/1 variables mark the filled values. The result reports how many values were missing and filled — in total and per panel — and the statistics of the original and the completed series per panel.
+**PanelMipolate.jl** fills the missing values of selected variables along the time dimension within every panel of a data set, with the methods of Nicholas J. Cox's Stata command `mipolate` 1.2.0: **linear**, **cubic**, natural cubic **spline**, shape-preserving piecewise cubic Hermite (**pchip**), inverse distance weighting (**idw**), **forward**, **backward**, **nearest** and **groupwise**, with optional linear **extrapolation** of linear, cubic and spline results. The methods are implemented in Julia and tested against Stata/MP 19. Observed values are never changed. The completed series replace the variables or are stored in new variables with a prefix; optional 0/1 variables mark the filled values. The result reports how many values were missing and filled — in total and per panel — and the statistics of the original and the completed series per panel.
 
-Version 2.0.1 corresponds to Stata's [`xtmipolateu`](https://github.com/econcz/stata-xtmipolateu) 2.0.0, to the Python package [pypanelmipolate](https://github.com/econcz/pypanelmipolate) 2.0.2 and to the R package [rpanelmipolate](https://github.com/econcz/rpanelmipolate) 2.0.2; it complements [PanelAuto.jl](https://github.com/econcz/PanelAuto.jl) (Stata: [`xtarimau`](https://github.com/econcz/stata-xtarimau) and [`xtetsu`](https://github.com/econcz/stata-xtetsu)) and [PanelRev.jl](https://github.com/econcz/PanelRev.jl) (Stata: [`xtrevu`](https://github.com/econcz/stata-xtrevu)). Changes between versions are listed in [CHANGELOG.md](https://github.com/econcz/PanelMipolate.jl/blob/main/CHANGELOG.md).
+Version 2.0.2 corresponds to Stata's [`xtmipolateu`](https://github.com/econcz/stata-xtmipolateu) 2.0.2, to the Python package [pypanelmipolate](https://github.com/econcz/pypanelmipolate) 2.0.2 and to the R package [rpanelmipolate](https://github.com/econcz/rpanelmipolate) 2.0.2; it complements [PanelAuto.jl](https://github.com/econcz/PanelAuto.jl) (Stata: [`xtarimau`](https://github.com/econcz/stata-xtarimau) and [`xtetsu`](https://github.com/econcz/stata-xtetsu)) and [PanelRev.jl](https://github.com/econcz/PanelRev.jl) (Stata: [`xtrevu`](https://github.com/econcz/stata-xtrevu)). Changes between versions are listed in [CHANGELOG.md](https://github.com/econcz/PanelMipolate.jl/blob/main/CHANGELOG.md).
 
 ## Contents
 
@@ -27,6 +27,7 @@ Version 2.0.1 corresponds to Stata's [`xtmipolateu`](https://github.com/econcz/s
 - [Warnings and Troubleshooting](#warnings-and-troubleshooting)
 - [Correspondence with Python, R and Stata](#correspondence-with-python-r-and-stata)
 - [Limitations](#limitations)
+- [What's New in 2.0.2](#whats-new-in-202)
 - [What's New in 2.0.1](#whats-new-in-201)
 - [What's New in 2.0.0](#whats-new-in-200)
 - [Citing](#citing) · [Acknowledgments](#acknowledgments) · [Bibliography](#bibliography) · [License](#license)
@@ -35,14 +36,19 @@ Version 2.0.1 corresponds to Stata's [`xtmipolateu`](https://github.com/econcz/s
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/econcz/PanelMipolate.jl")
+Pkg.add(url = "https://github.com/econcz/PanelMipolate.jl", rev = "v2.0.2")
+Pkg.add(["DataFrames", "DelimitedFiles"])  # for the examples
 ```
 
-or, from the conda channel `ilyabolotov` (the package is installed into the Julia depot of the environment),
+or, from the conda channel `ilyabolotov`,
 
 ```bash
-conda install -c ilyabolotov julia-panelmipolate
+conda install -c ilyabolotov julia-panelmipolate=2.0.2
 ```
+
+The conda package provides source files. Start Julia from the activated environment, run `using Pkg`, then `Pkg.develop(path = joinpath(ENV["CONDA_PREFIX"], "share", "julia", "panelmipolate", "PanelMipolate"))`. For the examples, run `Pkg.add(["DataFrames", "DelimitedFiles"])` in the same project.
+
+The [manual](docs/src/index.md) includes worked examples and an API reference. To build it from the repository root, run `julia --project=docs -e 'using Pkg; Pkg.develop(path="."); Pkg.instantiate(); include("docs/make.jl")'` and open `docs/build/index.html`.
 
 The package requires Julia ≥ 1.10, DataFrames.jl and the standard libraries Dates and Statistics. The tests run with `Pkg.test("PanelMipolate")`.
 
@@ -53,7 +59,7 @@ using PanelMipolate
 
 mipolate([1, 4, missing, 2, 7, missing, missing], 1:7; method = "spline",
          epolate = true)
-# [1.0, 4.0, 2.625, 2.0, 7.0, 12.0, 17.0]
+# Union{Missing, Float64}[1.0, 4.0, 2.625, 2.0, 7.0, 12.0, 17.0]
 ```
 
 `mipolate()` completes one series (or several groups of it); `panelmipolate()` completes the variables of a data frame panel by panel and reports what it did.
@@ -102,7 +108,7 @@ With `epolate = true`, linear, cubic and spline results are extrapolated linearl
 
 ### Panels and Rows
 
-The `dimensions` name the panel variables followed by the time variable; with one name, the data form a single series. The time variable may be numeric, a `Date` or a `DateTime` (dates in days and date-times in milliseconds since 1 January 1960, as Stata's `%td` and `%tc`). The panels are ordered as Stata's `egen group()` orders them, i.e. by the sorted values of the panel variables, and rows with a missing panel value form panels of their own. Rows with a missing time are neither used nor changed, nor are rows outside `rows`.
+The `dimensions` name the panel variables followed by the time variable; with one name, the data form a single series. The time variable may be numeric, a `Date` or a `DateTime` (dates in days and date-times in milliseconds since January 1, 1960, as Stata's `%td` and `%tc`). Panels are sorted by the panel variables. A missing ID forms a panel of its own and sorts last. The empty string sorts first. Stata represents a missing string by the empty string, so use the same representation when comparing panel order. For labeled IDs, compare the numeric codes with Stata's codes or the text with Stata's strings. `DateTime` has no time zone. Convert instants to UTC before dropping the zone to compare elapsed times across a daylight-saving change. Rows with a missing time are neither used nor changed, nor are rows outside `rows`.
 
 ### The Results
 
@@ -115,12 +121,13 @@ Examples 1, 3, 8, 9 and 11 use Stata's `xtline1` data (calories consumed by thre
 ```julia
 using PanelMipolate, DataFrames, Dates, DelimitedFiles
 
-M, h = readdlm("test/data/xtline1.csv", ','; header = true)
+file = joinpath(pkgdir(PanelMipolate), "test", "data", "xtline1.csv")
+M, h = readdlm(file, ','; header = true)
 d = DataFrame(person = String.(M[:, 1]), day = Date.(M[:, 2]),
               calories = [v == "" ? missing : Float64(v) for v in M[:, 3]])
 ```
 
-and the output shown was produced by running it with PanelMipolate.jl 2.0.1.
+and the output shown was produced by running it with PanelMipolate.jl 2.0.2.
 
 ### 1. A Panel with Gaps
 
@@ -168,7 +175,7 @@ idw             [1.0, 4.0, 3.2, 2.0, 7.0, 5.76, 5.036]
 forward         [1.0, 4.0, 4.0, 2.0, 7.0, 7.0, 7.0]
 backward        Union{Missing, Float64}[1.0, 4.0, 2.0, 2.0, 7.0, missing, missing]
 nearest         [1.0, 4.0, 3.0, 2.0, 7.0, 7.0, 7.0]
-spline, epolate [1.0, 4.0, 2.625, 2.0, 7.0, 12.0, 17.0]
+spline, epolate Union{Missing, Float64}[1.0, 4.0, 2.625, 2.0, 7.0, 12.0, 17.0]
 ```
 
 At time 3, the nearest values 4 and 2 are equally near, so `nearest` takes their mean. The pchip extrapolation shows why values beyond the ends should be checked: the end polynomial turns down after time 6.
@@ -525,16 +532,26 @@ Values remain missing where a method has nothing to work with: at the ends of a 
 | Counts | `summary`, `missing`, `filled` | `summary`, `missing`, `filled` | `summary`, `missing`, `filled` | `r(summary)`, `r(missing)`, `r(filled)` |
 | Statistics | `stats` | `stats` | `stats` | `export()`, `put()` |
 
-The results agree with Stata to machine precision: the tests compare every method and option with reference results of Stata 19, and a differential battery of 10,000 random calls found no difference between Stata, Julia, Python and R. Three differences are deliberate, because they are errors in `mipolate` 1.2.0: with `nearest`, a panel without observed values stays empty (Stata fills it from another panel); `pchip` works on panels with none or exactly one missing value (Stata stops with r(3200) or r(3201)); and `cubic` with `epolate` works (Stata stops with r(110)).
+The tests compare values, fill indicators, counts, panel order, and descriptive statistics with Stata/MP 19. For numeric results, the cross-language comparison uses an absolute tolerance of `1e-9 × (1 + |Stata value|)`. A nearest-neighbor decision must agree exactly.
+
+- `panelmipolate()` returns a copy. Stata changes the data in memory unless `generate()` is specified. The ports return tables rather than creating Stata report documents.
+- At repeated times, `mipolate()` returns the mean of the observed values at that time. `panelmipolate()` uses the same mean for interpolation but keeps each observed value.
+- A panel with no observations stays empty under `nearest` in the reference tests. The Stata wrapper `xtmipolateu` handles complete and single-gap `pchip` panels and single-time `idw` panels. Calling the underlying `mipolate` 1.2.0 directly can fail on these inputs.
+- With `cubic epolate`, the ports can compute results where Stata's `mipolate` 1.2.0 returns `r(110)`. Inspect the return code before comparing estimates.
+- On one-second grids far from the clock origin, spline extrapolation can lose significant digits. Five tested endpoints differed from Stata by up to about `1.53e-5`. Use offsets from a nearby origin, for example `seconds = Dates.value.(d.t .- minimum(skipmissing(d.t))) ./ 1000` for a `DateTime` column, then use `seconds` as the time variable. This preserves spacing and reduces cancellation.
 
 ## Limitations
 
 - The methods interpolate within series; they do not model the data. Long gaps filled by `spline` or `pchip`, and especially extrapolated values, should be checked.
 - Report documents (Stata's `put()`) and graphs are not produced; the statistics are returned as a data frame.
 
+## What's New in 2.0.2
+
+The [manual](docs/src/index.md) includes executable examples for clock times, row restrictions, repeated observations, and error handling. The tests now compare every panel, including the empty panel, for every `nearest` rule.
+
 ## What's New in 2.0.1
 
-- date-times (`DateTime`) and periods are measured in whole milliseconds (date-times since 1 January 1960), as Stata's `%tc`, so that equal distances stay equal; before, date-times were fractional days, and a tie of `method = "nearest"` (e.g. hourly 10, `missing`, 30) could take one neighbor instead of the mean of both. Dates give the same results as before.
+- date-times (`DateTime`) and periods are measured in whole milliseconds (date-times since January 1, 1960), as Stata's `%tc`, so that equal distances stay equal; before, date-times were fractional days, and a tie of `method = "nearest"` (e.g. hourly 10, `missing`, 30) could take one neighbor instead of the mean of both. Dates give the same results as before.
 
 ## What's New in 2.0.0
 
@@ -547,13 +564,13 @@ See [CHANGELOG.md](https://github.com/econcz/PanelMipolate.jl/blob/main/CHANGELO
 
 ## Citing
 
-Bolotov, I. (2026). *PanelMipolate.jl: Interpolate and Extrapolate Missing Values in Time Series and Multidimensional Panels*. Julia package version 2.0.1. <https://github.com/econcz/PanelMipolate.jl>
+Bolotov, I. (2026). *PanelMipolate.jl: Interpolate and Extrapolate Missing Values in Time Series and Multidimensional Panels*. Julia package version 2.0.2. <https://github.com/econcz/PanelMipolate.jl>
 
 ```bibtex
 @software{PanelMipolate,
   author  = {Bolotov, Ilya},
   title   = {PanelMipolate.jl: Interpolate and Extrapolate Missing Values in Time Series and Multidimensional Panels},
-  version = {2.0.1},
+  version = {2.0.2},
   year    = {2026},
   url     = {https://github.com/econcz/PanelMipolate.jl}
 }
@@ -563,7 +580,7 @@ Please also cite `mipolate`: Cox, N. J. (2015). MIPOLATE: Stata module to interp
 
 ## Acknowledgments
 
-The port of Stata's `xtmipolateu` and `mipolate` — code, tests and documentation — was prepared with the assistance of Claude (Anthropic), an AI assistant.
+The port of Stata's `xtmipolateu` and `mipolate` — code, tests and documentation — was prepared with the assistance of Claude (Anthropic), an AI assistant. OpenAI's ChatGPT assisted with regression testing and documentation for version 2.0.2.
 
 ## Bibliography
 

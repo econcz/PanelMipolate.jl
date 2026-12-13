@@ -3,8 +3,8 @@
 # (1.2.0), which is the core of Stata's xtmipolateu: a missing value of y is
 # computed from the nonmissing values of y in the same group, ordered by x.
 # Rows with the same x share one value of y, the mean of its nonmissing
-# values. The results agree with mipolate row for row, except where
-# mipolate fails or borrows values from another group (see README.md).
+# values. See README.md for differences from the Stata command and for
+# numerical limitations when extrapolating on absolute clock scales.
 ################################################################################
 
 const METHODS = ("linear", "cubic", "spline", "pchip", "idw", "forward",
