@@ -9,7 +9,7 @@ of missing and filled values and the statistics of the original and the
 completed series.
 
 The Julia implementation of Stata's xtmipolateu 2.0.0, corresponding to the
-Python package pypanelmipolate 2.0.0 and the R package rpanelmipolate 2.0.0;
+Python package pypanelmipolate 2.0.2 and the R package rpanelmipolate 2.0.2;
 see [`panelmipolate`](@ref) and [`mipolate`](@ref).
 """
 module PanelMipolate

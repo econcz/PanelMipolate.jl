@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] – 2026-12-13
+
+### Fixed
+
+- `panelmipolate()`, `mipolate()`: date-times (`DateTime`) and periods are measured in whole milliseconds (date-times since 1 January 1960), as Stata's `%tc`, so that equal distances stay equal; before, date-times were fractional days, and a tie of `method = "nearest"` (e.g. hourly 10, `missing`, 30) could take one neighbor instead of the mean of both. Dates give the same results as before.
+
 ## [2.0.0] – 2026-12-12
 
 The first release: the Julia implementation of Stata's `xtmipolateu` 2.0.0 and of Nicholas J. Cox's `mipolate` 1.2.0, which is its core. The preparation of version 2.0.0 — code, tests and documentation — was assisted by Claude (Anthropic), an AI assistant.

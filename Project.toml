@@ -1,7 +1,7 @@
 name = "PanelMipolate"
 uuid = "03ae4799-4928-4d83-93ee-ea99542d38de"
 authors = ["Ilya Bolotov <29724411+econcz@users.noreply.github.com>"]
-version = "2.0.0"
+version = "2.0.1"
 
 [deps]
 DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"

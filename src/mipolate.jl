@@ -30,14 +30,15 @@ function _check(method, epolate, power, ties)
     m
 end
 
-# numbers as Float64 with NaN for missing values; dates in days
+# numbers as Float64 with NaN for missing values; dates in days and
+# date-times in milliseconds since 1 January 1960 (as Stata's %td and %tc),
+# periods in milliseconds
 _num(v::Missing)  = NaN
 _num(v::Nothing)  = NaN
 _num(v::Real)     = Float64(v)
-_num(v::Date)     = Float64(Dates.value(v))
-_num(v::DateTime) = Dates.value(v) / 86_400_000
-_num(v::Dates.Period) = Dates.value(convert(Dates.Millisecond, v)) /
-                        86_400_000
+_num(v::Date)     = Float64(Dates.value(v) - 715510)
+_num(v::DateTime) = Float64(Dates.value(v) - 61820064000000)
+_num(v::Dates.Period) = Float64(Dates.value(convert(Dates.Millisecond, v)))
 _num(v) = throw(PanelMipolateError("$(typeof(v)) is not numeric"; code = 109))
 
 # natural cubic spline through (x, y) at u; missing outside x

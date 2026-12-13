@@ -135,4 +135,13 @@ end
     @test all(r.summary.rc .== 498)
 end
 
+@testset "date-times in milliseconds, as Stata's %tc" begin
+    t = DateTime(2026, 1, 1) .+ Hour.(0:2)
+    for x in (t, t .- t[1])
+        d = DataFrame(t = x, y = [10.0, missing, 30.0])
+        r = panelmipolate(d, "y", "t"; method = "nearest")
+        @test isequal(r.data.y, [10.0, 20.0, 30.0])
+    end
+end
+
 end
