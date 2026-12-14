@@ -68,3 +68,5 @@ g.summary
 ```
 
 `y` varies within each panel, so only `code` can be completed.
+
+For larger panels, see the [worked examples with panel data](worked.md).

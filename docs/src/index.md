@@ -10,7 +10,7 @@ Use Julia 1.10 or later. In the environment where you work, run:
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/econcz/PanelMipolate.jl", rev = "v2.0.2")
+Pkg.add("PanelMipolate")
 Pkg.add("DataFrames")
 ```
 

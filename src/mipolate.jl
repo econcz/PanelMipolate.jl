@@ -3,7 +3,7 @@
 # (1.2.0), which is the core of Stata's xtmipolateu: a missing value of y is
 # computed from the nonmissing values of y in the same group, ordered by x.
 # Rows with the same x share one value of y, the mean of its nonmissing
-# values. See README.md for differences from the Stata command and for
+# values. See the manual for differences from the Stata command and for
 # numerical limitations when extrapolating on absolute clock scales.
 ################################################################################
 

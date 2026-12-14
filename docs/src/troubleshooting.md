@@ -27,3 +27,28 @@ z
 
 Interpolation is not a statistical model of missingness. Keep the flags
 and assess sensitivity to the chosen method when gaps are long.
+
+## Warning messages
+
+### Warnings
+
+| Message | Meaning |
+|---|---|
+| *v: mipolate failed (…)* | `on_error = "warn"`: variable `v` could not be completed; it is left as it is, and `rc` in the summary holds the error code. |
+
+### Errors (*PanelMipolateError*)
+
+`PanelMipolateError` has the fields `message` and `code`, the code of the corresponding Stata error:
+
+| Code | Cause and remedy |
+|---|---|
+| 198 | an invalid option: an unknown method, `ties` without `method = "nearest"`, an unknown `ties`, a negative `power`, an unknown `on_error`, a variable listed among the `dimensions`, a `rows` vector of the wrong length, `y` and `x` of different lengths. |
+| 111 | a variable or dimension is not in the data. |
+| 109 | a variable or the time dimension is not numeric (`Date` and `DateTime` are accepted as time). |
+| 110 | `generate` or `flag` would create a variable that exists already; choose another prefix. |
+| 498 | `"groupwise"` found different nonmissing values within a panel. |
+| 2000 | no row has a nonmissing time (within `rows`). |
+
+### Values that Remain Missing
+
+Values remain missing where a method has nothing to work with: at the ends of a series with `linear`, `cubic` or `spline` without `epolate`; before the first observed time with `forward` and after the last with `backward`; in panels without observed values; in panels with fewer than three observed times with `pchip`; within two observed times of the ends with `cubic`; and with `spline` in panels where only one time is missing (as in `mipolate`). The summary reports them as `remaining`.
